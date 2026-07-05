@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASL X1 — Arena São Léo · Desafios de futebol 1 contra 1</title>
+<meta name="description" content="O X1 da Arena São Léo: desafios de futebol 1 contra 1 valendo de verdade, sem calote, com ranking por categoria. Bota a aposta, o sistema acha o rival, o vencedor leva o pote.">
+<meta name="theme-color" content="#08090c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="ASL X1 — O X1 da quadra">
+<meta property="og:description" content="Desafios de futebol 1 contra 1 valendo de verdade, sem calote, com ranking por categoria. Arena São Léo.">
+<meta property="og:site_name" content="ASL X1">
+<meta property="og:url" content="https://asl-x1.netlify.app/">
+<meta property="og:image" content="https://asl-x1.netlify.app/asl-emblema.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://asl-x1.netlify.app/asl-emblema.jpg">
+<link rel="icon" type="image/jpeg" href="asl-emblema.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* paleta ASL — escudo Arena São Léo (azul base + vermelho na ação) */
+    --bg:#08090c; --bg2:#0e1422; --card:rgba(255,255,255,.045);
+    --blue:#2e6be6; --blue-l:#5b8cff; --blue-d:#14409e; --red:#e01f26; --red-l:#ff4332; --gold:#f2c94c;
+    --ink:#eef3ff; --muted:#8a93a8; --line:rgba(46,107,230,.22);
+    --grad:linear-gradient(135deg,#2e6be6 0%,#14409e 100%);      /* marca / títulos */
+    --grad-act:linear-gradient(135deg,#ff4332 0%,#e01f26 100%);  /* ação: botões / CTA */
+    --grad-pote:linear-gradient(135deg,#e01f26 0%,#f2c94c 100%); /* pote do vencedor */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(120% 70% at 85% -5%,rgba(46,107,230,.14),transparent 55%),
+      radial-gradient(100% 60% at 0% 100%,rgba(224,31,38,.08),transparent 50%),
+      var(--bg);
+    color:var(--ink); -webkit-font-smoothing:antialiased; min-height:100vh}
+  /* marca d'água do escudo ASL ao fundo (fixa, bem suave) */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:url("asl-emblema.jpg") no-repeat center 38%;
+    background-size:min(600px,80vw);opacity:.07}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+  /* header */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
+    background:rgba(8,9,12,.72);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:'Anton',Impact,sans-serif;font-size:26px;letter-spacing:1px;text-transform:uppercase}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand-logo{height:42px;width:42px;object-fit:contain;border-radius:9px;
+    box-shadow:0 0 0 1px rgba(91,140,255,.25)}
+  .logo .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{display:flex;gap:22px;font-weight:700;font-size:15px}
+  .nav-links a{color:var(--muted);transition:.2s}
+  .nav-links a:hover{color:var(--blue-l)}
+  .btn{background:var(--grad-act);color:#fff;font-weight:800;padding:10px 18px;border-radius:100px;
+    font-size:14px;border:none;cursor:pointer;display:inline-block}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+  /* hero */
+  .hero{padding:clamp(48px,9vw,110px) 0 clamp(30px,5vw,56px)}
+  .kicker{display:inline-block;font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;
+    color:#fff;background:var(--grad);padding:6px 14px;border-radius:100px;margin-bottom:22px}
+  .jbanner{display:none;margin:8px 0 2px;padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;
+    border:1px solid var(--line);line-height:1.45}
+  .jbanner.on{display:block;background:rgba(242,201,76,.10);border-color:rgba(242,201,76,.38);color:var(--gold)}
+  .jbanner.off{display:block;background:rgba(255,255,255,.04);color:var(--muted)}
+  .jbanner b{color:var(--ink)}
+  h1.title{font-family:'Anton',Impact,sans-serif;font-weight:400;line-height:.92;letter-spacing:.5px;
+    text-transform:uppercase;font-size:clamp(58px,13vw,150px)}
+  h1.title .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:clamp(16px,2vw,22px);color:var(--muted);max-width:54ch;margin-top:18px;line-height:1.5}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 22px;min-width:130px}
+  .stat .n{font-family:'Anton',Impact,sans-serif;font-size:38px;line-height:1;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .l{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+  /* sections */
+  section.block{padding:clamp(34px,5vw,60px) 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  h2{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:clamp(30px,5vw,54px);
+    text-transform:uppercase;letter-spacing:.5px}
+  h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sec-sub{color:var(--muted);font-size:15px;font-weight:600}
+
+  /* mural cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .chal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;
+    display:flex;flex-direction:column;gap:14px;transition:.2s}
+  .chal:hover{border-color:rgba(46,107,230,.5);transform:translateY(-2px)}
+  .chal .top{display:flex;align-items:center;justify-content:space-between}
+  .cat{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+    padding:5px 12px;border-radius:100px;background:rgba(46,107,230,.14);color:var(--blue-l);border:1px solid var(--line)}
+  .cat.livre{background:rgba(255,210,74,.14);color:var(--gold);border-color:rgba(255,210,74,.3)}
+  .chal .who{font-size:20px;font-weight:800}
+  .chal .who small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:2px}
+  .pote{display:flex;align-items:flex-end;gap:8px}
+  .pote .v{font-family:'Anton',Impact,sans-serif;font-size:40px;line-height:.9;
+    background:var(--grad-pote);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pote .x{color:var(--muted);font-size:13px;font-weight:700;padding-bottom:5px}
+  .chal .meta{font-size:13px;color:var(--muted)}
+  .chal .accept{margin-top:2px;text-align:center;background:var(--grad-act);color:#fff;font-weight:800;
+    padding:12px;border-radius:12px;font-size:15px;cursor:pointer;border:none}
+
+  /* ranking */
+  .rank-cat{margin-bottom:30px}
+  .rank-cat h3{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:24px;text-transform:uppercase;
+    letter-spacing:1px;margin-bottom:12px;color:var(--gold)}
+  .rrow{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px 18px;margin-bottom:8px}
+  .rrow .pos{font-family:'Anton',Impact,sans-serif;font-size:22px;min-width:34px;color:var(--muted)}
+  .rrow.p1 .pos{color:var(--gold)} .rrow.p2 .pos{color:#cfd8dc} .rrow.p3 .pos{color:#d8a36a}
+  .rrow .nm{font-weight:700;flex:1}
+  .rrow .rec{color:var(--muted);font-size:14px;font-weight:600}
+  .rrow .rec b{color:var(--blue-l)}
+
+  footer{border-top:1px solid var(--line);margin-top:30px;padding:34px 0;color:var(--muted);font-size:14px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .muted-note{color:var(--muted);font-size:14px}
+  .loading{color:var(--muted);padding:20px 0}
+  @media(max-width:560px){.nav-links{display:none}}
+
+  /* CTAs hero */
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .hero-cta .big{font-size:16px;padding:15px 28px}
+  .btn.ghost2{background:transparent;border:1px solid var(--line);color:var(--ink);
+    font-weight:800;border-radius:100px;cursor:pointer;display:inline-block}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(4,5,9,.82);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
+  .modal-bg[hidden]{display:none}
+  .modal{background:linear-gradient(180deg,#101728,#0a0e1a);border:1px solid var(--line);
+    border-radius:22px;max-width:440px;width:100%;padding:28px;position:relative;
+    box-shadow:0 30px 90px rgba(0,0,0,.55)}
+  .modal-x{position:absolute;top:13px;right:16px;background:none;border:none;color:var(--muted);
+    font-size:28px;line-height:1;cursor:pointer}
+  .modal h3{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:30px;
+    text-transform:uppercase;letter-spacing:.5px}
+  .modal .sub{color:var(--muted);font-size:14px;font-weight:600;margin:4px 0 18px}
+  .who-badge{display:inline-block;background:rgba(46,107,230,.14);border:1px solid var(--line);
+    color:var(--blue-l);font-weight:700;font-size:13px;padding:5px 12px;border-radius:100px;margin-bottom:16px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;
+    text-transform:uppercase;letter-spacing:.6px}
+  .field input,.field select{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:12px;padding:13px 14px;color:var(--ink);font-size:16px;font-family:inherit}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--blue)}
+  .field select{color:var(--ink);appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235b8cff' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+  .field select option{background:#0e1422;color:#eef3ff}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:100px;
+    padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--grad);color:#fff;border-color:transparent}
+  .modal .go{width:100%;background:var(--grad-act);color:#fff;font-weight:800;padding:15px;
+    border-radius:14px;font-size:16px;border:none;cursor:pointer;margin-top:8px}
+  .modal .go:disabled{opacity:.5;cursor:progress}
+  .modal .err{color:#ff7a7a;font-size:14px;font-weight:600;margin-top:10px;min-height:18px}
+  .modal .ok-icon{font-size:50px;text-align:center;margin-bottom:6px}
+  .modal .hint{color:var(--muted);font-size:13px;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="ASL X1 — Arena São Léo">
+      <img class="brand-logo" src="asl-emblema.jpg" alt="Arena São Léo" width="42" height="42">
+      <span class="logo">ASL <span class="g">X1</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#desafios">Desafios</a>
+      <a href="#ranking">Ranking</a>
+    </nav>
+    <button class="btn" id="hdr-open">Abrir desafio</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <span class="kicker">Arena São Léo</span>
+    <div id="janela-banner" class="jbanner"></div>
+    <h1 class="title">O X1 da <span class="g">quadra</span></h1>
+    <p class="lead">Desafios de futebol 1 contra 1 valendo de verdade — organizados, sem calote, com ranking por categoria. Bota a aposta, o sistema acha o rival, o vencedor leva o pote.</p>
+    <div class="hero-cta">
+      <button class="btn big" id="hero-open">Abrir desafio</button>
+      <button class="btn ghost2 big" id="hero-challenge">Desafiar alguém</button>
+      <a class="btn ghost2 big" href="#desafios">Ver desafios abertos</a>
+    </div>
+    <div class="stats" id="stats">
+      <div class="loading">Carregando…</div>
+    </div>
+  </section>
+
+  <section class="block" id="desafios">
+    <div class="sec-head">
+      <div>
+        <h2>Desafios em <span class="g">aberto</span></h2>
+        <div class="sec-sub">Quem topa, aceita. Fechou aqui, o acerto é na quadra.</div>
+      </div>
+    </div>
+    <div class="grid" id="mural"><div class="loading">Carregando desafios…</div></div>
+  </section>
+
+  <section class="block" id="marcados">
+    <div class="sec-head">
+      <div>
+        <h2>Confrontos <span class="g">marcados</span></h2>
+        <div class="sec-sub">Jogos já fechados — quem joga com quem e a que horas.</div>
+      </div>
+    </div>
+    <div class="grid" id="agenda"><div class="loading">Carregando…</div></div>
+  </section>
+
+  <section class="block" id="ranking">
+    <div class="sec-head">
+      <div>
+        <h2><span class="g">Ranking</span> da Arena</h2>
+        <div class="sec-sub">Cada faixa de idade tem seu rei da quadra.</div>
+      </div>
+    </div>
+    <div id="ranking-body"><div class="loading">Carregando ranking…</div></div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div><span class="logo">ASL <span class="g">X1</span></span> · Arena São Léo</div>
+    <div class="muted-note">Competição esportiva de habilidade com premiação. +18. Não é casa de apostas.</div>
+  </div>
+</footer>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal">
+    <button class="modal-x" id="modal-x" aria-label="Fechar">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  const SB_URL = 'https://qojndxkqrkgrsaanvuwo.supabase.co';
+  const SB_KEY = 'sb_publishable_9U3BTcbFG6FsvFrBltaNtw_KQdNvj93';
+  const COURT  = 'arena-sao-leo';
+  const CAT = { sub_30:'Sub-30', c30_39:'30-39', c40_49:'40-49', c50_mais:'50+' };
+  const CAT_ORDER = ['sub_30','c30_39','c40_49','c50_mais'];
+  const brl = v => 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:0});
+  const DEEP = new URLSearchParams(location.search).get('d');  // deep link vindo do grupo: /?d=<challenge_id>
+  let deepDone = false;
+  // seletores de nascimento (fáceis no celular — sem date picker que esconde o ano)
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const optsDias  = ['<option value="">Dia</option>'].concat(Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`)).join('');
+  const optsMeses = ['<option value="">Mês</option>'].concat(MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`)).join('');
+  const ANO_MAX  = new Date().getFullYear()-18;  // só maiores de 18
+  const optsAnos  = ['<option value="">Ano</option>'].concat(Array.from({length:62},(_,i)=>{const y=ANO_MAX-i;return `<option value="${y}">${y}</option>`})).join('');
+  const pad2 = n => String(n).padStart(2,'0');
+
+  // WhatsApp: hook pronto, inerte até existir número/grupo do X1.
+  const WHATSAPP_NUMERO = '';
+
+  // ---- estado local do jogador (cadastro 1x, guardado no navegador) ----
+  const PKEY = 'aslx1_player_' + COURT;
+  let player = null;
+  try{ player = JSON.parse(localStorage.getItem(PKEY) || 'null'); }catch(e){ player = null; }
+  const savePlayer = p => { player = p; localStorage.setItem(PKEY, JSON.stringify(p)); };
+
+  // ---- modal ----
+  const $body = () => document.getElementById('modal-body');
+  function openModal(html){ $body().innerHTML = html; document.getElementById('modal').hidden = false; }
+  function closeModal(){ document.getElementById('modal').hidden = true; }
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  function errMsg(e){ try{ const j = JSON.parse(e.message); return j.message || j.hint || e.message; }catch(_){ return e.message; } }
+
+  // avisa o grupo de WhatsApp (best-effort; nunca trava o fluxo do site)
+  function notifyGrupo(challengeId, evento){
+    try{
+      fetch(`${SB_URL}/functions/v1/aslx1-notify`, {
+        method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+        body: JSON.stringify({challenge_id:challengeId, evento})
+      }).catch(()=>{});
+    }catch(_){}
+  }
+
+  // categorias que o jogador PODE mirar (a dele + as mais novas) + Livre
+  function catsPermitidas(){
+    const idx = CAT_ORDER.indexOf(player.categoria);
+    return CAT_ORDER.filter((c,i)=> i<=idx).map(c=>`<option value="${c}">${CAT[c]}</option>`).join('')
+      + `<option value="__livre">Livre (qualquer idade)</option>`;
+  }
+
+  // ---- tela: cadastro (só na 1ª vez); next = 'abrir' | {accept:{id,nome}} ----
+  function telaCadastro(next){
+    openModal(`
+      <h3>Bora jogar</h3>
+      <div class="sub">Cadastro rápido, uma vez só. Depois é só abrir ou aceitar desafio.</div>
+      <div class="field"><label>Seu nome</label><input id="f-nome" placeholder="Como te chamam na quadra" autocomplete="name"></div>
+      <div class="field"><label>Data de nascimento</label>
+        <div style="display:flex;gap:8px">
+          <select id="f-dia" style="flex:1">${optsDias}</select>
+          <select id="f-mes" style="flex:1.6">${optsMeses}</select>
+          <select id="f-ano" style="flex:1.1">${optsAnos}</select>
+        </div></div>
+      <div class="field"><label>WhatsApp (com DDD)</label><input id="f-tel" type="tel" inputmode="numeric" placeholder="51 99999-9999" autocomplete="tel"></div>
+      <button class="go" id="f-go">Continuar</button>
+      <div class="err" id="f-err"></div>
+      <div class="hint">Seu WhatsApp é só pra te avisar quando alguém aceitar. +18.</div>`);
+    document.getElementById('f-go').addEventListener('click', ()=>submitCadastro(next));
+  }
+  async function submitCadastro(next){
+    const nome = document.getElementById('f-nome').value.trim();
+    const dia = document.getElementById('f-dia').value, mes = document.getElementById('f-mes').value, ano = document.getElementById('f-ano').value;
+    const nasc = (dia && mes && ano) ? `${ano}-${pad2(mes)}-${pad2(dia)}` : '';
+    const tel  = document.getElementById('f-tel').value;
+    const err  = document.getElementById('f-err'); const go = document.getElementById('f-go');
+    err.textContent='';
+    if(nome.length<2){ err.textContent='Diga seu nome.'; return; }
+    if(!nasc){ err.textContent='Selecione dia, mês e ano de nascimento.'; return; }
+    if(tel.replace(/\D/g,'').length<10){ err.textContent='Telefone com DDD, por favor.'; return; }
+    go.disabled=true;
+    try{
+      const [p] = await rpc('site_cadastrar_jogador',{p_court_slug:COURT,p_nome:nome,p_data_nascimento:nasc,p_telefone:tel});
+      savePlayer({player_id:p.player_id, nome:p.nome, categoria:p.categoria, telefone:p.telefone});
+      if(next==='abrir') telaAbrir();
+      else if(next==='desafiar') telaDesafiarAlguem();
+      else if(next && next.accept) doAceitar(next.accept);
+      else if(next && next.confirmDireto) telaConfirmarDireto(next.confirmDireto);
+    }catch(e){ err.textContent = errMsg(e); go.disabled=false; }
+  }
+
+  // ---- tela: abrir desafio ----
+  function telaAbrir(){
+    openModal(`
+      <h3>Abrir desafio</h3>
+      <div class="who-badge">${esc(player.nome)} · ${CAT[player.categoria]||player.categoria}</div>
+      <div class="field"><label>Categoria do desafio</label>
+        <select id="a-cat">${catsPermitidas()}</select></div>
+      <div class="field"><label>Horário do jogo (sexta)</label>
+        <select id="a-slot"><option value="">Carregando horários…</option></select></div>
+      <div class="field"><label>Aposta por jogador</label>
+        <div class="chips" id="a-chips">
+          <span class="chip on" data-v="100">R$100</span>
+          <span class="chip" data-v="200">R$200</span>
+          <span class="chip" data-v="300">R$300</span>
+          <span class="chip" data-v="500">R$500</span>
+        </div>
+        <input id="a-valor" type="number" min="100" step="50" value="100" style="margin-top:10px">
+      </div>
+      <button class="go" id="a-go">Publicar no mural</button>
+      <div class="err" id="a-err"></div>
+      <div class="hint">2 jogos de 5 min. O vencedor leva o pote (2× a aposta). Inscrição R$25 (R$15 jogador + R$10 goleiro), acertada na quadra.</div>`);
+    const valor = document.getElementById('a-valor');
+    const chips = document.querySelectorAll('#a-chips .chip');
+    chips.forEach(ch=>ch.addEventListener('click',()=>{ chips.forEach(x=>x.classList.remove('on')); ch.classList.add('on'); valor.value = ch.dataset.v; }));
+    valor.addEventListener('input',()=>chips.forEach(x=>x.classList.toggle('on', x.dataset.v===valor.value)));
+    document.getElementById('a-go').addEventListener('click', submitAbrir);
+    (async()=>{
+      const sel = document.getElementById('a-slot');
+      try{
+        const slots = await rpc('site_slots_disponiveis',{p_court_slug:COURT});
+        const livres = (slots||[]).filter(s=>!s.ocupado);
+        sel.innerHTML = livres.length
+          ? '<option value="">Escolha o horário…</option>' + livres.map(s=>`<option value="${s.slot_inicio}">${s.rotulo}</option>`).join('')
+          : '<option value="">Sem horários livres</option>';
+      }catch(_){ sel.innerHTML = '<option value="">Não deu pra carregar horários</option>'; }
+    })();
+  }
+  async function submitAbrir(){
+    const cat = document.getElementById('a-cat').value;
+    const valor = Number(document.getElementById('a-valor').value);
+    const slotEl = document.getElementById('a-slot');
+    const slot = slotEl.value;
+    const slotLabel = slot ? (slotEl.selectedOptions[0]?.textContent||'') : '';
+    const err = document.getElementById('a-err'); const go = document.getElementById('a-go');
+    err.textContent='';
+    if(!(valor>=100)){ err.textContent='A aposta mínima é R$100.'; return; }
+    if(!slot){ err.textContent='Escolha o horário do jogo.'; return; }
+    const livre = cat==='__livre';
+    go.disabled=true;
+    try{
+      const [r] = await rpc('site_abrir_desafio',{p_court_slug:COURT,p_player_id:player.player_id,
+        p_categoria:livre?null:cat, p_livre:livre, p_valor_aposta:valor, p_slot_inicio:slot});
+      notifyGrupo(r.challenge_id, 'aberto');
+      telaAviso('Desafio no ar!', `Seu desafio de ${brl(valor)}${slotLabel?' às '+slotLabel:''} (sexta) já está no mural. Quando alguém aceitar, vocês jogam no horário e acertam na quadra.`);
+      loadResumo(); loadMural(); loadAgenda();
+    }catch(e){ err.textContent = errMsg(e); go.disabled=false; }
+  }
+
+  // ---- aceitar (a partir do card do mural) ----
+  function onAceitarClick(id, nome, faixa){
+    if(!janelaAberta()){ avisoSemSessao(); return; }
+    if(!player){ telaCadastro({accept:{id,nome}}); return; }
+    const ORDEM=['sub_30','c30_39','c40_49','c50_mais'];
+    if(faixa!=='__livre' && ORDEM.indexOf(player.categoria) < ORDEM.indexOf(faixa)){
+      telaAviso('Não dá nessa', `Esse desafio é da faixa ${CAT[faixa]||faixa} e você é ${CAT[player.categoria]||player.categoria}. O mais novo não sobe pra desafiar o veterano — abra o seu ou aceite um Livre.`, '⚠️');
+      return;
+    }
+    doAceitar({id,nome});
+  }
+  async function doAceitar(accept){
+    openModal(`<h3>Aceitando…</h3><div class="sub">Fechando o confronto.</div>`);
+    try{
+      const [r] = await rpc('site_aceitar_desafio',{p_court_slug:COURT,p_challenge_id:accept.id,p_player_id:player.player_id});
+      notifyGrupo(accept.id, 'aceito');
+      telaAviso('Fechou!', `Você encarou o desafio de ${r.desafiante||accept.nome||'seu rival'}. Combinem o horário e acertem a aposta na quadra. Boa sorte!`);
+      loadResumo(); loadMural(); loadAgenda();
+    }catch(e){ telaAviso('Opa', errMsg(e), '⚠️'); }
+  }
+
+  // ---- tela: aviso/sucesso ----
+  function telaAviso(titulo, msg, icon){
+    openModal(`
+      <div class="ok-icon">${icon||'✅'}</div>
+      <h3 style="text-align:center">${esc(titulo)}</h3>
+      <div class="sub" style="text-align:center;margin-bottom:0">${esc(msg)}</div>
+      <button class="go" id="s-ok" style="margin-top:18px">Beleza</button>`);
+    document.getElementById('s-ok').addEventListener('click', closeModal);
+  }
+
+  function openAbrir(){ if(!janelaAberta()){ avisoSemSessao(); return; } player ? telaAbrir() : telaCadastro('abrir'); }
+  function openDesafiarAlguem(){ if(!janelaAberta()){ avisoSemSessao(); return; } player ? telaDesafiarAlguem() : telaCadastro('desafiar'); }
+  function telaDesafiarAlguem(){
+    openModal(`
+      <h3>Desafiar alguém</h3>
+      <div class="who-badge">${esc(player.nome)} · ${CAT[player.categoria]||player.categoria}</div>
+      <div class="field"><label>Modo</label>
+        <div class="chips" id="d-modo">
+          <span class="chip on" data-m="x1">X1</span>
+          <span class="chip" data-m="x2">X2</span>
+          <span class="chip" data-m="x3">X3</span>
+        </div>
+        <div class="hint" id="d-modo-hint">1 contra 1.</div>
+      </div>
+      <div id="d-parceiros"></div>
+      <div class="field"><label id="d-alvo-lbl">Quem você quer desafiar?</label>
+        <select id="d-alvo"><option value="">Carregando jogadores…</option></select></div>
+      <div class="field" id="d-tel-wrap" style="display:none"><label>WhatsApp do jogador (com DDD)</label>
+        <input id="d-tel" type="tel" inputmode="numeric" placeholder="51 99999-9999"></div>
+      <div class="field"><label>Horário do jogo (sexta)</label>
+        <select id="d-slot"><option value="">Carregando horários…</option></select></div>
+      <div class="field"><label id="d-valor-lbl">Aposta por jogador</label>
+        <div class="chips" id="d-chips">
+          <span class="chip on" data-v="100">R$100</span>
+          <span class="chip" data-v="200">R$200</span>
+          <span class="chip" data-v="300">R$300</span>
+          <span class="chip" data-v="500">R$500</span>
+        </div>
+        <input id="d-valor" type="number" min="100" step="50" value="100" style="margin-top:10px"></div>
+      <button class="go" id="d-go">Enviar desafio</button>
+      <div class="err" id="d-err"></div>
+      <div class="hint">O jogador recebe no WhatsApp e confirma — aí fecha o confronto.</div>`);
+    const valor=document.getElementById('d-valor');
+    const chips=document.querySelectorAll('#d-chips .chip');
+    chips.forEach(ch=>ch.addEventListener('click',()=>{ chips.forEach(x=>x.classList.remove('on')); ch.classList.add('on'); valor.value=ch.dataset.v; }));
+    valor.addEventListener('input',()=>chips.forEach(x=>x.classList.toggle('on', x.dataset.v===valor.value)));
+    document.getElementById('d-go').addEventListener('click', submitDireto);
+    let jogOptsStr='';
+    const modoChips=document.querySelectorAll('#d-modo .chip');
+    function curModo(){ return (document.querySelector('#d-modo .chip.on')||{dataset:{m:'x1'}}).dataset.m; }
+    function renderParceiros(){
+      const m=curModo(); const n = m==='x2'?1 : m==='x3'?2 : 0;
+      document.getElementById('d-modo-hint').textContent = m==='x1'?'1 contra 1.':(m==='x2'?'2 contra 2 — convide 1 parceiro.':'3 contra 3 — convide 2 parceiros.');
+      document.getElementById('d-alvo-lbl').textContent = m==='x1'?'Quem você quer desafiar?':'Capitão do time rival';
+      document.getElementById('d-valor-lbl').textContent = m==='x1'?'Aposta por jogador':'Aposta por time';
+      let h='';
+      for(let i=1;i<=n;i++){
+        h+=`<div class="field"><label>Parceiro ${i} do seu time</label>
+          <select class="parc-sel">${jogOptsStr}<option value="__numero">📱 Digitar o número</option></select>
+          <input class="parc-tel" type="tel" inputmode="numeric" placeholder="51 99999-9999" style="display:none;margin-top:8px"></div>`;
+      }
+      const box=document.getElementById('d-parceiros'); box.innerHTML=h;
+      box.querySelectorAll('.parc-sel').forEach(sel=>sel.addEventListener('change',e=>{ e.target.parentElement.querySelector('.parc-tel').style.display=e.target.value==='__numero'?'':'none'; }));
+    }
+    modoChips.forEach(ch=>ch.addEventListener('click',()=>{ modoChips.forEach(x=>x.classList.remove('on')); ch.classList.add('on'); renderParceiros(); }));
+    (async()=>{
+      const selA=document.getElementById('d-alvo'), selS=document.getElementById('d-slot');
+      try{
+        const js = await rpc('site_jogadores',{p_court_slug:COURT});
+        const outros = (js||[]).filter(j=>j.alvo_id && j.nome!==player.nome);
+        jogOptsStr = '<option value="">Escolha…</option>'+outros.map(j=>`<option value="${j.alvo_id}">${esc(j.nome)} (${CAT[j.categoria]||j.categoria})</option>`).join('');
+        selA.innerHTML = (outros.length ? '<option value="">Escolha o adversário…</option>'+outros.map(j=>`<option value="${j.alvo_id}">${esc(j.nome)} (${CAT[j.categoria]||j.categoria})</option>`).join('') : '<option value="">— ainda sem outros cadastrados —</option>') + '<option value="__numero">📱 Não está na lista? Digitar o número</option>';
+        selA.addEventListener('change', e=>{ document.getElementById('d-tel-wrap').style.display = e.target.value==='__numero' ? '' : 'none'; });
+        renderParceiros();
+      }catch(_){ selA.innerHTML='<option value="">Não deu pra carregar jogadores</option>'; }
+      try{
+        const ss = await rpc('site_slots_disponiveis',{p_court_slug:COURT});
+        const livres=(ss||[]).filter(s=>!s.ocupado);
+        selS.innerHTML = livres.length ? '<option value="">Escolha o horário…</option>'+livres.map(s=>`<option value="${s.slot_inicio}">${s.rotulo}</option>`).join('') : '<option value="">Sem horários livres</option>';
+      }catch(_){ selS.innerHTML='<option value="">Não deu pra carregar horários</option>'; }
+    })();
+  }
+  async function submitDireto(){
+    const modo=(document.querySelector('#d-modo .chip.on')||{dataset:{m:'x1'}}).dataset.m;
+    const alvoSel=document.getElementById('d-alvo'); const alvo=alvoSel.value;
+    const alvoLabel = alvoSel.selectedOptions[0]?.textContent || 'o jogador';
+    const slotEl=document.getElementById('d-slot'); const slot=slotEl.value;
+    const slotLabel = slot ? (slotEl.selectedOptions[0]?.textContent||'') : '';
+    const valor=Number(document.getElementById('d-valor').value);
+    const err=document.getElementById('d-err'); const go=document.getElementById('d-go'); err.textContent='';
+    if(!alvo){ err.textContent = modo==='x1'?'Escolha quem você quer desafiar.':'Escolha o capitão do time rival.'; return; }
+    if(!(valor>=100)){ err.textContent='A aposta mínima é R$100.'; return; }
+    if(!slot){ err.textContent='Escolha o horário do jogo.'; return; }
+    let tel='';
+    if(alvo==='__numero'){
+      tel = document.getElementById('d-tel').value;
+      if(tel.replace(/\D/g,'').length<10){ err.textContent='Coloque o WhatsApp do jogador, com DDD.'; return; }
+    }
+    let parceiros=[];
+    if(modo!=='x1'){
+      for(const sel of document.querySelectorAll('#d-parceiros .parc-sel')){
+        const v=sel.value;
+        if(!v){ err.textContent='Escolha ou convide todos os parceiros do seu time.'; return; }
+        if(v==='__numero'){ const t=sel.parentElement.querySelector('.parc-tel').value;
+          if(t.replace(/\D/g,'').length<10){ err.textContent='Coloque o WhatsApp de cada parceiro, com DDD.'; return; }
+          parceiros.push({telefone:t});
+        } else parceiros.push({alvo_id:v});
+      }
+    }
+    go.disabled=true;
+    try{
+      let r;
+      if(modo==='x1'){
+        if(alvo==='__numero'){
+          [r]=await rpc('site_desafio_numero',{p_court_slug:COURT,p_player_id:player.player_id,p_telefone:tel,p_valor_aposta:valor,p_slot_inicio:slot});
+        }else{
+          [r]=await rpc('site_desafio_direto',{p_court_slug:COURT,p_player_id:player.player_id,p_alvo_id:alvo,p_valor_aposta:valor,p_slot_inicio:slot});
+        }
+      }else{
+        [r]=await rpc('site_abrir_time',{p_court_slug:COURT,p_player_id:player.player_id,p_modo:modo,
+          p_alvo_id: alvo==='__numero'?null:alvo, p_alvo_telefone: alvo==='__numero'?tel:null,
+          p_valor_aposta:valor, p_slot_inicio:slot, p_parceiros:parceiros});
+      }
+      telaAviso('Desafio enviado!', `Mandei teu desafio${modo!=='x1'?(' de '+modo.toUpperCase()):''} pro ${r.alvo_nome||alvoLabel}${slotLabel?' às '+slotLabel:''}. Ele confirma no WhatsApp — aí fecha o confronto. 👊`);
+      if(r.challenge_id) notifyGrupo(r.challenge_id,'direto');
+      loadResumo();
+    }catch(e){ err.textContent=errMsg(e); go.disabled=false; }
+  }
+  function telaConfirmarDireto(d){
+    if(!player){ telaCadastro({confirmDireto:d}); return; }
+    const time = d.modo && d.modo!=='x1';
+    const pote = brl(Number(d.valor_aposta)*2);
+    openModal(`
+      <div class="ok-icon">⚔️</div>
+      <h3 style="text-align:center">${esc(d.challenger_nome)} te desafiou${time?(' pro '+d.modo.toUpperCase()):''}!</h3>
+      <div class="sub" style="text-align:center">${time?('Jogo de time · '+d.modo.toUpperCase()):catLabel(d.categoria,d.livre)} · ${brl(d.valor_aposta)} por ${time?'time':'jogador'} (pote ${pote})${d.slot_rotulo?(' · 🕐 sexta às '+d.slot_rotulo):''}</div>
+      <div id="cd-parceiros"></div>
+      <button class="go" id="cd-go" style="margin-top:14px">Topar o desafio</button>
+      <div class="err" id="cd-err"></div>
+      <div class="hint">Confirmando, fecha o confronto. Vocês jogam e acertam a aposta na quadra.</div>`);
+    if(time){
+      const n = d.modo==='x2'?1:2;
+      (async()=>{
+        let opts='<option value="">Escolha…</option>';
+        try{ const js=await rpc('site_jogadores',{p_court_slug:COURT}); opts='<option value="">Escolha…</option>'+(js||[]).filter(j=>j.alvo_id&&j.nome!==player.nome).map(j=>`<option value="${j.alvo_id}">${esc(j.nome)}</option>`).join(''); }catch(_){}
+        let h='<div class="hint" style="margin:4px 0 2px">Traga seu time:</div>';
+        for(let i=1;i<=n;i++){ h+=`<div class="field"><label>Parceiro ${i}</label><select class="cd-parc">${opts}<option value="__numero">📱 Digitar número</option></select><input class="cd-parc-tel" type="tel" inputmode="numeric" placeholder="51 99999-9999" style="display:none;margin-top:8px"></div>`; }
+        const box=document.getElementById('cd-parceiros'); box.innerHTML=h;
+        box.querySelectorAll('.cd-parc').forEach(s=>s.addEventListener('change',e=>{ e.target.parentElement.querySelector('.cd-parc-tel').style.display=e.target.value==='__numero'?'':'none'; }));
+      })();
+    }
+    document.getElementById('cd-go').addEventListener('click', async ()=>{
+      const go=document.getElementById('cd-go'), err=document.getElementById('cd-err'); err.textContent='';
+      let parceiros=[];
+      if(time){
+        for(const sel of document.querySelectorAll('#cd-parceiros .cd-parc')){
+          const v=sel.value; if(!v){ err.textContent='Convide todos os parceiros do seu time.'; return; }
+          if(v==='__numero'){ const t=sel.parentElement.querySelector('.cd-parc-tel').value;
+            if(t.replace(/\D/g,'').length<10){ err.textContent='WhatsApp do parceiro com DDD.'; return; } parceiros.push({telefone:t}); }
+          else parceiros.push({alvo_id:v});
+        }
+      }
+      go.disabled=true;
+      try{
+        if(time){ await rpc('site_aceitar_time',{p_court_slug:COURT,p_challenge_id:d.challenge_id,p_player_id:player.player_id,p_parceiros:parceiros}); }
+        else { await rpc('site_aceitar_desafio',{p_court_slug:COURT,p_challenge_id:d.challenge_id,p_player_id:player.player_id}); }
+        notifyGrupo(d.challenge_id,'aceito');
+        telaAviso('Fechou!', `Você topou o desafio${time?(' de '+d.modo.toUpperCase()):''} do ${d.challenger_nome}. Combinem na quadra. Boa sorte! 🔥`);
+        loadResumo(); loadMural(); loadAgenda();
+      }catch(e){ err.textContent=errMsg(e); go.disabled=false; }
+    });
+  }
+
+  async function rpc(fn, body){
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+      method:'POST',
+      headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+  const catLabel = (c,livre) => livre ? 'Livre' : (CAT[c] || c);
+
+  // ---- estado da janela/sessão ----
+  let janela = null;
+  const janelaAberta = () => !!(janela && janela.ativa);
+  const fmtH = iso => { try{ return new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } };
+  const fmtDia = iso => { try{ return new Date(iso).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } };
+  async function loadJanela(){
+    const b = document.getElementById('janela-banner');
+    try{
+      const [j] = await rpc('site_janela_atual',{p_court_slug:COURT});
+      janela = j || null;
+      if(j && j.ativa){
+        b.className = 'jbanner on';
+        b.innerHTML = `🟢 <b>Sessão aberta</b> — ${esc(j.titulo)} · até ${fmtH(j.fecha_em)}. Bora abrir desafio!`;
+      } else if (j && j.prox_abre_em){
+        b.className = 'jbanner off';
+        b.innerHTML = `⏳ Sem sessão agora. Próxima: <b>${esc(j.prox_titulo)}</b> — ${fmtDia(j.prox_abre_em)}.`;
+      } else {
+        b.className = 'jbanner off';
+        b.innerHTML = `⏳ Nenhuma sessão aberta no momento. Fica de olho no grupo!`;
+      }
+    }catch(e){ if(b) b.className='jbanner'; }
+  }
+  function avisoSemSessao(){
+    if(janela && janela.prox_abre_em){
+      telaAviso('Sem sessão agora', `As inscrições abrem na próxima sessão: ${esc(janela.prox_titulo)} — ${fmtDia(janela.prox_abre_em)}. Te espero lá! ⚽`, '⏳');
+    } else {
+      telaAviso('Sem sessão agora', 'O organizador ainda não abriu uma sessão de X1. Fica de olho no grupo que já já tem jogo!', '⏳');
+    }
+  }
+  async function loadResumo(){
+    try{
+      const [r] = await rpc('site_resumo',{p_court_slug:COURT});
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><div class="n">${r.jogadores}</div><div class="l">Jogadores</div></div>
+        <div class="stat"><div class="n">${r.desafios_abertos}</div><div class="l">Desafios abertos</div></div>
+        <div class="stat"><div class="n">${r.jogos_realizados}</div><div class="l">Jogos realizados</div></div>`;
+    }catch(e){ document.getElementById('stats').innerHTML='<div class="loading">—</div>'; }
+  }
+
+  // deep link do grupo: abre direto o aceite do desafio daquele jogador
+  async function tryDeepLink(rows){
+    if(!DEEP || deepDone) return;
+    deepDone = true;
+    const id = DEEP;
+    try{ history.replaceState({}, '', location.pathname); }catch(_){}
+    const c = (rows||[]).find(x=>x.challenge_id===id);
+    if(c){
+      document.getElementById('desafios').scrollIntoView({behavior:'smooth'});
+      onAceitarClick(c.challenge_id, c.challenger_nome, c.livre?'__livre':c.categoria);
+      return;
+    }
+    try{
+      const [d] = await rpc('site_ver_desafio',{p_challenge_id:id});
+      if(d && d.tipo==='direto' && d.status==='criado'){ telaConfirmarDireto(d); return; }
+    }catch(_){}
+    telaAviso('Desafio encerrado', 'Esse desafio já foi aceito ou saiu do mural. Dá uma olhada nos outros — ou abre o seu!', '⚽');
+  }
+
+  async function loadMural(){
+    const el = document.getElementById('mural');
+    try{
+      const rows = await rpc('site_mural',{p_court_slug:COURT});
+      if(!rows.length){ el.innerHTML='<div class="loading">Nenhum desafio aberto agora. Volte já já.</div>'; tryDeepLink([]); return; }
+      el.innerHTML = rows.map(c=>{
+        const pote = brl(Number(c.valor_aposta)*2);
+        return `<div class="chal">
+          <div class="top">
+            <span class="cat ${c.livre?'livre':''}">${catLabel(c.categoria,c.livre)}</span>
+            <span class="chal .meta" style="color:var(--muted);font-size:13px">inscrição ${brl(c.valor_inscricao)}</span>
+          </div>
+          <div class="who">${c.challenger_nome}<small>${c.slot_rotulo?('joga sexta às '+c.slot_rotulo):'abriu um desafio'}</small></div>
+          <div class="pote"><span class="v">${pote}</span><span class="x">pro vencedor</span></div>
+          <button class="accept" data-id="${c.challenge_id}" data-nome="${esc(c.challenger_nome)}" data-faixa="${c.livre?'__livre':c.categoria}">Aceitar desafio</button>
+        </div>`;
+      }).join('');
+      el.querySelectorAll('.accept').forEach(b=>b.addEventListener('click',()=>onAceitarClick(b.dataset.id,b.dataset.nome,b.dataset.faixa)));
+      tryDeepLink(rows);
+    }catch(e){ el.innerHTML='<div class="loading">Não deu pra carregar os desafios.</div>'; }
+  }
+
+  async function loadAgenda(){
+    const el = document.getElementById('agenda');
+    try{
+      const rows = await rpc('site_agenda',{p_court_slug:COURT});
+      if(!rows.length){ el.innerHTML='<div class="loading">Nenhum confronto marcado ainda — feche um desafio!</div>'; return; }
+      el.innerHTML = rows.map(c=>{
+        const a=(c.challenger_nome||'').split(' ')[0], b=(c.opponent_nome||'').split(' ')[0];
+        return `<div class="chal">
+          <div class="top">
+            <span class="cat">🕐 ${c.slot_rotulo||'a combinar'}</span>
+            <span style="color:var(--muted);font-size:13px">R$${Number(c.valor_aposta).toFixed(0)}/lado</span>
+          </div>
+          <div class="who">${esc(a)} × ${esc(b)}<small>confronto marcado</small></div>
+          <div class="pote"><span class="v">${brl(Number(c.valor_aposta)*2)}</span><span class="x">pro vencedor</span></div>
+        </div>`;
+      }).join('');
+    }catch(e){ el.innerHTML='<div class="loading">Não deu pra carregar a agenda.</div>'; }
+  }
+  async function loadRanking(){
+    const el = document.getElementById('ranking-body');
+    try{
+      const rows = await rpc('site_ranking',{p_court_slug:COURT});
+      if(!rows.length){ el.innerHTML='<div class="loading">Ranking ainda vazio — joguem!</div>'; return; }
+      const byCat = {};
+      rows.forEach(r=>{ (byCat[r.categoria]=byCat[r.categoria]||[]).push(r); });
+      const cats = CAT_ORDER.filter(c=>byCat[c]);
+      el.innerHTML = cats.map(cat=>`
+        <div class="rank-cat">
+          <h3>${CAT[cat]||cat}</h3>
+          ${byCat[cat].map(r=>`
+            <div class="rrow p${r.posicao}">
+              <span class="pos">${r.posicao}º</span>
+              <span class="nm">${r.nome}</span>
+              <span class="rec"><b>${r.vitorias}V</b> · ${r.derrotas}D · ${r.jogos} jogos</span>
+            </div>`).join('')}
+        </div>`).join('');
+    }catch(e){ el.innerHTML='<div class="loading">Não deu pra carregar o ranking.</div>'; }
+  }
+
+  // wiring dos botões + fechar modal (clicar fora / no X)
+  document.getElementById('hdr-open').addEventListener('click', openAbrir);
+  document.getElementById('hero-open').addEventListener('click', openAbrir);
+  document.getElementById('hero-challenge').addEventListener('click', openDesafiarAlguem);
+  document.getElementById('modal-x').addEventListener('click', closeModal);
+  document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+
+  loadResumo(); loadMural(); loadAgenda(); loadRanking(); loadJanela();
+</script>
+</body>
+</html>
